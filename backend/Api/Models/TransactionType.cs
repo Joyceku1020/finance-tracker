@@ -1,6 +1,6 @@
 namespace FinanceTracker.Api.Models;
 
-public enum CategoryType
+public enum TransactionType
 {
     Income,
     Expense
