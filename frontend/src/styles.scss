@@ -1,1 +1,129 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@angular/material/prebuilt-themes/azure-blue.css';
+
+:root {
+  color-scheme: dark;
+  --app-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --app-button-radius: 6px;
+  --mat-button-text-container-shape: var(--app-button-radius);
+  --mat-button-filled-container-shape: var(--app-button-radius);
+  --mat-button-outlined-container-shape: var(--app-button-radius);
+  --mat-button-protected-container-shape: var(--app-button-radius);
+  --mat-button-tonal-container-shape: var(--app-button-radius);
+  --mat-icon-button-container-shape: var(--app-button-radius);
+  --mat-button-toggle-shape: var(--app-button-radius);
+  --mat-button-toggle-legacy-shape: var(--app-button-radius);
+  font-family: var(--app-font-family);
+  background: #111113;
+  color: #f4f4f5;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #111113;
+  color: #f4f4f5;
+  font-size: 14px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  border-radius: var(--app-button-radius);
+}
+
+.add-button.mat-mdc-unelevated-button {
+  --mat-button-filled-container-height: 36px;
+  --mat-button-filled-label-text-size: 14px;
+  padding: 0 16px;
+}
+
+.mat-mdc-table,
+.mat-mdc-cell,
+.mat-mdc-header-cell,
+.mat-mdc-input-element,
+.mat-mdc-select-value,
+.mat-mdc-button,
+.mat-mdc-icon-button,
+.mat-button-toggle-label-content {
+  color: #f4f4f5;
+}
+
+.mat-mdc-floating-label,
+.mat-mdc-select-placeholder,
+.mat-mdc-form-field-hint,
+.mat-mdc-form-field-subscript-wrapper {
+  color: #a1a1aa;
+}
+
+.mat-mdc-form-field.mat-focused .mat-mdc-floating-label {
+  color: #8b95f7;
+}
+
+.mat-mdc-unelevated-button,
+.mat-mdc-flat-button,
+.mat-mdc-raised-button {
+  --mdc-filled-button-container-color: #5a64dc;
+  --mdc-filled-button-label-text-color: #fff;
+  color: #fff;
+}
+
+.mat-mdc-outlined-button,
+.mat-mdc-text-button {
+  color: #f4f4f5;
+}
+
+.mat-mdc-text-button .mdc-button__label,
+.description-button .mdc-button__label {
+  color: #f4f4f5 !important;
+}
+
+app-categories {
+  color: #fff;
+  --mat-table-header-headline-color: #fff;
+  --mat-table-row-item-label-text-color: #fff;
+  --mat-text-button-label-text-color: #fff;
+  --mdc-outlined-text-field-input-text-color: #fff;
+  --mdc-outlined-text-field-label-text-color: #fff;
+  --mdc-outlined-text-field-hover-label-text-color: #fff;
+  --mdc-outlined-text-field-focus-label-text-color: #fff;
+  --mdc-outlined-text-field-error-label-text-color: #fff;
+}
+
+app-categories .mat-mdc-floating-label,
+app-categories .mat-mdc-input-element,
+app-categories .mat-mdc-cell,
+app-categories .mat-mdc-header-cell,
+app-categories .mdc-button__label {
+  color: #fff !important;
+}
+
+app-categories input::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+
+.amount {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.spacer {
+  flex: 1;
+}
+
+*,
+*::before,
+*::after {
+  color: #fff !important;
+  font-family: var(--app-font-family) !important;
+}
+
+.transaction-category-options .mat-mdc-option .mdc-list-item__primary-text {
+  color: #000 !important;
+}

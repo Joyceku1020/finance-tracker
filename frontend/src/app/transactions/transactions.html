@@ -1,0 +1,205 @@
+<div class="page">
+  <div class="head">
+    <h1>Transactions</h1>
+    <div class="month-switcher" aria-label="Month">
+      <button mat-icon-button aria-label="Previous month" (click)="shiftMonth(-1)">
+        <svg class="month-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M15 5 L8 12 L15 19" />
+        </svg>
+      </button>
+      <span>{{ monthLabel() }}</span>
+      <button mat-icon-button aria-label="Next month" (click)="shiftMonth(1)">
+        <svg class="month-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9 5 L16 12 L9 19" />
+        </svg>
+      </button>
+    </div>
+    <span class="spacer"></span>
+    <button mat-flat-button class="add-button" (click)="openAdd()">Add transaction</button>
+  </div>
+
+  @if (error()) {
+    <div class="banner error" role="alert">
+      <span>{{ error() }}</span>
+      <span class="spacer"></span>
+      <button mat-button (click)="load()">Retry</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p role="status">Loading monthly totals...</p>
+  } @else if (error()) {
+    <p>Monthly totals unavailable.</p>
+  } @else if (totals(); as total) {
+    <dl class="summary" aria-label="Monthly totals">
+      <div><dt>Income</dt><dd>{{ formatCents(total.income) }}</dd></div>
+      <div><dt>Expenses</dt><dd>{{ formatCents(total.expenses) }}</dd></div>
+      <div><dt>Net</dt><dd>{{ total.net >= 0 ? '+' : '' }}{{ formatCents(total.net) }}</dd></div>
+    </dl>
+  } @else {
+    <p role="alert">Monthly totals unavailable: an amount is too large to calculate reliably.</p>
+  }
+
+  <div class="filters" role="search">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search descriptions</mat-label>
+      <input matInput [(ngModel)]="search" (ngModelChange)="filtersChanged()" placeholder="Search descriptions">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Category</mat-label>
+      <mat-select [(ngModel)]="categoryFilter" panelClass="transaction-category-options" (selectionChange)="filtersChanged()">
+        <mat-option value="all">All categories</mat-option>
+        <mat-option value="none">None</mat-option>
+        @for (category of categories(); track category.id) {
+          <mat-option [value]="category.id">{{ category.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (search || categoryFilter !== 'all') {
+      <button mat-button (click)="clearFilters()">Clear filters</button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="loading" aria-busy="true">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Loading transactions...</span>
+    </div>
+  } @else if (error()) {
+    <p>Transactions unavailable.</p>
+  } @else {
+    <mat-tab-group
+      [selectedIndex]="selectedTab"
+      (selectedIndexChange)="selectedTab = $event"
+      mat-align-tabs="start"
+      [mat-stretch-tabs]="false"
+      animationDuration="0ms"
+      [disableRipple]="true"
+      preserveContent>
+    @for (group of transactionGroups(); track group.type) {
+    <mat-tab [label]="group.label">
+    <section class="transaction-group" [attr.aria-label]="group.label">
+    <table mat-table [dataSource]="group.pageTransactions" [attr.aria-label]="group.label">
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let transaction" class="date">{{ formatDate(transaction.date) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef>Description</th>
+        <td mat-cell *matCellDef="let transaction">
+          <button mat-button class="description-button" (click)="openEdit(transaction)">
+            {{ transaction.description }}
+          </button>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="category">
+        <th mat-header-cell *matHeaderCellDef>Category</th>
+        <td mat-cell *matCellDef="let transaction">
+          <div class="category-inline">
+            <span class="dot" [style.background]="categoryColor(transaction.categoryId)"></span>
+            <mat-select
+              [value]="transaction.categoryId"
+              [canSelectNullableOptions]="true"
+              panelClass="transaction-category-options"
+              aria-label="Category"
+              (selectionChange)="updateCategory(transaction, $event.value)">
+              <mat-option [value]="null">None</mat-option>
+              @for (category of categories(); track category.id) {
+                <mat-option [value]="category.id">{{ category.name }}</mat-option>
+              }
+            </mat-select>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef class="amount">Amount (USD)</th>
+        <td mat-cell *matCellDef="let transaction" class="amount">
+          {{ money(transaction.amount) }}
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="['date', 'description', 'category', 'amount']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['date', 'description', 'category', 'amount'];"></tr>
+    </table>
+    @if (group.total === 0) {
+      <p>No {{ group.label.toLowerCase() }} match the current month and filters.</p>
+    } @else {
+    <nav class="pager" [attr.aria-label]="group.label + ' pages'">
+      <span aria-live="polite">
+        Showing {{ (group.currentPage - 1) * pageSize + 1 }}–{{ (group.currentPage - 1) * pageSize + group.pageTransactions.length }}
+        of {{ group.total }} · Page {{ group.currentPage }} of {{ group.pageCount }}
+      </span>
+      <div>
+        @if (group.currentPage > 1) {
+          <button mat-button (click)="changePage(group.type, -1)">Previous</button>
+        }
+        @if (group.currentPage < group.pageCount) {
+          <button mat-button (click)="changePage(group.type, 1)">Next</button>
+        }
+      </div>
+    </nav>
+    }
+    </section>
+    </mat-tab>
+    }
+    </mat-tab-group>
+  }
+</div>
+
+@if (drawerOpen()) {
+  <div class="scrim" (click)="closeDrawer()"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <header>
+      <h2 id="drawer-title">{{ editingTransaction() ? 'Edit transaction' : 'Add transaction' }}</h2>
+      <button mat-icon-button aria-label="Close" (click)="closeDrawer()">
+        &#215;
+      </button>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <mat-button-toggle-group formControlName="type" aria-label="Transaction type">
+        <mat-button-toggle [value]="1">Expense</mat-button-toggle>
+        <mat-button-toggle [value]="0">Income</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Amount (USD)</mat-label>
+        <input matInput type="number" min="0.01" step="0.01" formControlName="amount">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Description</mat-label>
+        <input matInput formControlName="description" maxlength="100">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Date</mat-label>
+        <input matInput type="date" formControlName="date">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Category</mat-label>
+        <mat-select formControlName="categoryId" [canSelectNullableOptions]="true">
+          <mat-option [value]="null">None</mat-option>
+          @for (category of categories(); track category.id) {
+            <mat-option [value]="category.id">{{ category.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </form>
+
+    <footer>
+      @if (editingTransaction()) {
+        <button mat-button color="warn" [disabled]="deletionPending()" (click)="deleteTransaction(editingTransaction()!)">Delete</button>
+      }
+      <span class="spacer"></span>
+      <button mat-button (click)="closeDrawer()">Cancel</button>
+      <button mat-flat-button [class.add-button]="!editingTransaction()" (click)="save()">
+        {{ editingTransaction() ? 'Save changes' : 'Add transaction' }}
+      </button>
+    </footer>
+  </aside>
+}

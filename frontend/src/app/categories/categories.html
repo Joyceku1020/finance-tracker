@@ -1,0 +1,119 @@
+<div class="page">
+  <div class="head">
+    <h1>Categories</h1>
+    @if (!loading() && !error()) {
+      <span class="muted">{{ categories().length }} categories</span>
+    }
+    <span class="spacer"></span>
+    <button mat-flat-button class="add-button" [disabled]="loading() || !!error()" (click)="startAdd()">Add category</button>
+  </div>
+
+  @if (error()) {
+    <div class="banner error" role="alert">
+      <span>{{ error() }}</span>
+      <span class="spacer"></span>
+      <button mat-button (click)="load()">Retry</button>
+    </div>
+  }
+
+  @if (inlineMessage()) {
+    <div class="banner error" role="alert">
+      <span>{{ inlineMessage() }}</span>
+      <button mat-button (click)="cancelEdit()">Dismiss</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading" aria-busy="true">
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Loading categories...</span>
+    </div>
+  } @else if (error()) {
+    <p>Categories unavailable.</p>
+  } @else if (categories().length === 0 && editingId() !== 'new') {
+    <div class="state">
+      <h2>No categories yet</h2>
+      <p>Categories group transactions so monthly spending is easy to review. Transactions can remain uncategorized.</p>
+      <button mat-flat-button class="add-button" (click)="startAdd()">Add category</button>
+    </div>
+  } @else {
+    <table mat-table [dataSource]="orderedCategories()" aria-label="Categories">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let category">
+          @if (editingId() === category.id) {
+            <form class="inline-form" [formGroup]="form" (ngSubmit)="saveCategory()">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Category name</mat-label>
+                <input matInput formControlName="name" maxlength="100">
+              </mat-form-field>
+              <div class="swatches" aria-label="Category color">
+                @for (color of palette; track color) {
+                  <button
+                    type="button"
+                    class="swatch"
+                    [class.selected]="form.controls.color.value === color"
+                    [style.background]="color"
+                    [attr.aria-label]="color"
+                    (click)="form.controls.color.setValue(color)">
+                  </button>
+                }
+              </div>
+              <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+              <button mat-flat-button type="submit">Save</button>
+            </form>
+          } @else {
+            <span class="dot" [style.background]="category.color"></span>
+            {{ category.name }}
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="color">
+        <th mat-header-cell *matHeaderCellDef>Color</th>
+        <td mat-cell *matCellDef="let category" class="hex">{{ category.color }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="transactions">
+        <th mat-header-cell *matHeaderCellDef class="amount">Transactions</th>
+        <td mat-cell *matCellDef="let category" class="amount">{{ transactionCount(category.id) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="sr">Actions</span></th>
+        <td mat-cell *matCellDef="let category" class="actions">
+          @if (editingId() !== category.id) {
+            <button mat-button (click)="startEdit(category)">Edit</button>
+            <button mat-button color="warn" [disabled]="deletionPending()" (click)="deleteCategory(category)">Delete</button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="['name', 'color', 'transactions', 'actions']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['name', 'color', 'transactions', 'actions'];"></tr>
+    </table>
+
+    @if (editingId() === 'new') {
+      <form class="new-category" [formGroup]="form" (ngSubmit)="saveCategory()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Category name</mat-label>
+          <input matInput formControlName="name" maxlength="100" placeholder="Category name">
+        </mat-form-field>
+        <div class="swatches" aria-label="Category color">
+          @for (color of palette; track color) {
+            <button
+              type="button"
+              class="swatch"
+              [class.selected]="form.controls.color.value === color"
+              [style.background]="color"
+              [attr.aria-label]="color"
+              (click)="form.controls.color.setValue(color)">
+            </button>
+          }
+        </div>
+        <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+        <button mat-flat-button class="add-button" type="submit">Add category</button>
+      </form>
+    }
+  }
+</div>
