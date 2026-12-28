@@ -68,6 +68,7 @@ export class Transactions implements OnDestroy {
   });
   protected readonly categories = signal<Category[]>([]);
   protected readonly loading = signal(true);
+  protected readonly hasLoaded = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly drawerOpen = signal(false);
   protected readonly editingTransaction = signal<Transaction | null>(null);
@@ -92,7 +93,11 @@ export class Transactions implements OnDestroy {
   private accessSubscription?: Subscription;
 
   ngOnInit(): void {
-    this.accessSubscription = this.access.passphraseChanges.subscribe(() => this.load());
+    this.accessSubscription = this.access.passphraseChanges.subscribe(() => {
+      this.hasLoaded.set(false);
+      this.drawerOpen.set(false);
+      this.load();
+    });
   }
 
   ngOnDestroy(): void {
@@ -131,11 +136,13 @@ export class Transactions implements OnDestroy {
           visible = visible.filter(transaction => transaction.categoryId === null);
         }
         this.loadedTransactions.set(visible);
+        this.hasLoaded.set(true);
         this.loading.set(false);
       },
       error: error => {
         console.error('Failed to load transactions or categories:', error);
         this.error.set('Unable to load transactions or categories.');
+        this.hasLoaded.set(false);
         this.loading.set(false);
       }
     });

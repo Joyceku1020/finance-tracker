@@ -43,6 +43,7 @@ export class Categories implements OnDestroy {
   protected readonly deletionPending = this.categoriesService.deletionPending;
   protected readonly transactions = signal<Transaction[]>([]);
   protected readonly loading = signal(true);
+  protected readonly hasLoaded = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly editingId = signal<number | 'new' | null>(null);
   protected readonly inlineMessage = signal<string | null>(null);
@@ -69,7 +70,11 @@ export class Categories implements OnDestroy {
   private accessSubscription?: Subscription;
 
   ngOnInit(): void {
-    this.accessSubscription = this.access.passphraseChanges.subscribe(() => this.load());
+    this.accessSubscription = this.access.passphraseChanges.subscribe(() => {
+      this.hasLoaded.set(false);
+      this.editingId.set(null);
+      this.load();
+    });
   }
 
   ngOnDestroy(): void {
@@ -89,11 +94,13 @@ export class Categories implements OnDestroy {
       next: ({ categories, transactions }) => {
         this.loadedCategories.set(categories);
         this.transactions.set(transactions);
+        this.hasLoaded.set(true);
         this.loading.set(false);
       },
       error: error => {
         console.error('Failed to load categories or transactions:', error);
         this.error.set('Unable to load categories or transaction counts.');
+        this.hasLoaded.set(false);
         this.loading.set(false);
       }
     });

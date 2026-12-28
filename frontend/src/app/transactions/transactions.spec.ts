@@ -6,9 +6,49 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Transactions } from './transactions';
 import type { Transaction } from '../transaction';
+import { Access } from '../access';
 
 describe('Transactions monthly totals', () => {
   afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('shows only the error until loading succeeds and hides content when the passphrase changes', () => {
+    TestBed.configureTestingModule({
+      imports: [Transactions],
+      providers: [provideHttpClient(), provideHttpClientTesting()]
+    });
+    const fixture = TestBed.createComponent(Transactions);
+    const http = TestBed.inject(HttpTestingController);
+    const access = TestBed.inject(Access);
+    const expectErrorOnly = () => {
+      expect(fixture.nativeElement.textContent.trim()).toBe('Unable to load transactions or categories.');
+      expect(fixture.nativeElement.querySelector('button, input, table, h1, .summary')).toBeNull();
+    };
+    fixture.detectChanges();
+    expectErrorOnly();
+    http.expectOne('https://localhost:7263/api/categories')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    http.match(request => request.url.includes('/api/transactions?'));
+    fixture.detectChanges();
+    expectErrorOnly();
+
+    access.setPassphrase('test-value');
+    fixture.detectChanges();
+    expectErrorOnly();
+    http.expectOne('https://localhost:7263/api/categories').flush([]);
+    http.expectOne(request => request.url.includes('/api/transactions?')).flush([]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.summary')).not.toBeNull();
+
+    access.setPassphrase('wrong-value');
+    fixture.detectChanges();
+    expectErrorOnly();
+    http.expectOne('https://localhost:7263/api/categories')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    http.match(request => request.url.includes('/api/transactions?'));
+    fixture.detectChanges();
+    expectErrorOnly();
+    fixture.destroy();
+  });
 
   it('displays and selects None for transactions without a category', async () => {
     TestBed.configureTestingModule({

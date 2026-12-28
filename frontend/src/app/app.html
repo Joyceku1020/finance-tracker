@@ -3,9 +3,6 @@
     <div class="brand">Finance Tracker</div>
     <a routerLink="/transactions" routerLinkActive="active">Transactions</a>
     <a routerLink="/categories" routerLinkActive="active">Categories</a>
-    <div class="local-user">Local user · USD</div>
-  </nav>
-  <main>
     <form class="access-form" (submit)="savePassphrase($event, passphraseInput)">
       <label for="access-passphrase">Passphrase</label>
       <input
@@ -16,6 +13,9 @@
         required>
       <button mat-flat-button type="submit">Apply</button>
     </form>
+    <div class="local-user">Local user · USD</div>
+  </nav>
+  <main>
     <router-outlet />
   </main>
 </div>

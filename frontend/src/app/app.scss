@@ -46,8 +46,46 @@
   font-weight: 600;
 }
 
-.local-user {
+.access-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-top: auto;
+  padding: 16px 8px 8px;
+  border-top: 1px solid #303036;
+}
+
+.access-form label {
+  font-size: 12px;
+}
+
+.access-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #696970;
+  border-radius: 4px;
+  background: #18181b;
+}
+
+.access-form input:hover,
+.access-form input:focus {
+  border-color: #e4e4e7;
+}
+
+.access-form input:focus-visible {
+  outline: 2px solid #e4e4e7;
+  outline-offset: 2px;
+}
+
+.access-form button {
+  --mat-button-filled-container-height: 36px;
+  --mat-button-filled-label-text-size: 14px;
+}
+
+.local-user {
   padding: 8px;
   color: #a1a1aa;
   font-size: 12px;
@@ -66,6 +104,18 @@ main {
   .sidebar {
     min-height: auto;
     flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .access-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    flex-basis: 100%;
+    margin-top: 12px;
+  }
+
+  .access-form label {
+    grid-column: 1 / -1;
   }
 
   .brand,

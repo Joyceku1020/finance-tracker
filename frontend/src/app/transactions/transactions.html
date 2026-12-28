@@ -1,4 +1,7 @@
 <div class="page">
+  @if (!hasLoaded()) {
+    <p role="alert">Unable to load transactions or categories.</p>
+  } @else {
   <div class="head">
     <h1>Transactions</h1>
     <div class="month-switcher" aria-label="Month">
@@ -147,9 +150,10 @@
     }
     </mat-tab-group>
   }
+  }
 </div>
 
-@if (drawerOpen()) {
+@if (hasLoaded() && drawerOpen()) {
   <div class="scrim" (click)="closeDrawer()"></div>
   <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
     <header>

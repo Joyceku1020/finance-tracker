@@ -1,4 +1,7 @@
 <div class="page">
+  @if (!hasLoaded()) {
+    <p role="alert">Unable to load transactions or categories.</p>
+  } @else {
   <div class="head">
     <h1>Categories</h1>
     @if (!loading() && !error()) {
@@ -115,5 +118,6 @@
         <button mat-flat-button class="add-button" type="submit">Add category</button>
       </form>
     }
+  }
   }
 </div>
