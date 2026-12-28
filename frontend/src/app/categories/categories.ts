@@ -12,6 +12,7 @@ import type { Category } from '../category';
 import { Categories as CategoriesService } from '../categories';
 import type { Transaction } from '../transaction';
 import { Transactions } from '../transactions';
+import { Access } from '../access';
 
 @Component({
   imports: [
@@ -64,11 +65,15 @@ export class Categories implements OnDestroy {
     color: new FormControl(this.palette[0], { nonNullable: true })
   });
 
+  private readonly access = inject(Access);
+  private accessSubscription?: Subscription;
+
   ngOnInit(): void {
-    this.load();
+    this.accessSubscription = this.access.passphraseChanges.subscribe(() => this.load());
   }
 
   ngOnDestroy(): void {
+    this.accessSubscription?.unsubscribe();
     this.loadSubscription?.unsubscribe();
   }
 

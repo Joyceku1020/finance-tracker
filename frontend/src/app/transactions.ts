@@ -36,7 +36,7 @@ export class Transactions {
         query.push(`pageSize=${params.pageSize ?? 100}`);
 
         return this.http.get<Transaction[]>(
-            `http://localhost:5137/api/transactions?${query.join('&')}`
+            `https://localhost:7263/api/transactions?${query.join('&')}`
         );
     }
 
@@ -56,14 +56,14 @@ export class Transactions {
     }
     
     createTransaction(request: CreateTransactionRequest) {
-        return this.http.post<Transaction>('http://localhost:5137/api/transactions', request);
+        return this.http.post<Transaction>('https://localhost:7263/api/transactions', request);
     }
 
     updateTransaction(id: number, request: UpdateTransactionRequest) {
-        return this.http.put(`http://localhost:5137/api/transactions/${id}`, request);
+        return this.http.put(`https://localhost:7263/api/transactions/${id}`, request);
     }
 
     deleteTransaction(id: number) {
-        return this.http.delete(`http://localhost:5137/api/transactions/${id}`);
+        return this.http.delete(`https://localhost:7263/api/transactions/${id}`);
     }
 }

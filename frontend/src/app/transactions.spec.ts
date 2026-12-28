@@ -49,16 +49,16 @@ describe('Transactions', () => {
     vi.advanceTimersByTime(6000);
 
     expect(service.hiddenTransactionIds().has(42)).toBe(false);
-    http.expectNone('http://localhost:5137/api/transactions/42');
+    http.expectNone('https://localhost:7263/api/transactions/42');
   });
 
   it('deletes only after the undo window', () => {
     service.scheduleDelete(42);
     vi.advanceTimersByTime(5999);
-    http.expectNone('http://localhost:5137/api/transactions/42');
+    http.expectNone('https://localhost:7263/api/transactions/42');
 
     vi.advanceTimersByTime(1);
-    const request = http.expectOne('http://localhost:5137/api/transactions/42');
+    const request = http.expectOne('https://localhost:7263/api/transactions/42');
     expect(request.request.method).toBe('DELETE');
     request.flush(null);
     expect(service.hiddenTransactionIds().has(42)).toBe(true);
@@ -67,7 +67,7 @@ describe('Transactions', () => {
   it('restores visibility if deletion fails', () => {
     service.scheduleDelete(42);
     vi.advanceTimersByTime(6000);
-    const request = http.expectOne('http://localhost:5137/api/transactions/42');
+    const request = http.expectOne('https://localhost:7263/api/transactions/42');
     request.flush('Failed', { status: 500, statusText: 'Server Error' });
     expect(service.hiddenTransactionIds().has(42)).toBe(false);
   });
@@ -78,6 +78,6 @@ describe('Transactions', () => {
     vi.advanceTimersByTime(6000);
 
     expect(service.hiddenTransactionIds().has(42)).toBe(false);
-    http.expectNone('http://localhost:5137/api/transactions/42');
+    http.expectNone('https://localhost:7263/api/transactions/42');
   });
 });

@@ -6,6 +6,16 @@
     <div class="local-user">Local user · USD</div>
   </nav>
   <main>
+    <form class="access-form" (submit)="savePassphrase($event, passphraseInput)">
+      <label for="access-passphrase">Passphrase</label>
+      <input
+        id="access-passphrase"
+        #passphraseInput
+        type="password"
+        autocomplete="off"
+        required>
+      <button mat-flat-button type="submit">Apply</button>
+    </form>
     <router-outlet />
   </main>
 </div>

@@ -23,7 +23,7 @@ describe('Transactions monthly totals', () => {
       { id: 2, date: '2026-01-01', description: 'With category', amount: 1, type: 1, categoryId: 7, source: 0 }
     ];
     const flushData = () => {
-      http.expectOne('http://localhost:5137/api/categories').flush([category]);
+      http.expectOne('https://localhost:7263/api/categories').flush([category]);
       http.expectOne(request => request.url.includes('/api/transactions?')).flush(transactions);
     };
     fixture.detectChanges();
@@ -46,7 +46,7 @@ describe('Transactions monthly totals', () => {
     expect(none).toBeDefined();
     (none as HTMLElement).click();
     fixture.detectChanges();
-    const update = http.expectOne('http://localhost:5137/api/transactions/2');
+    const update = http.expectOne('https://localhost:7263/api/transactions/2');
     expect(update.request.body).toEqual({ categoryId: null });
     transactions[1] = { ...transactions[1], categoryId: null };
     update.flush({});
@@ -83,7 +83,7 @@ describe('Transactions monthly totals', () => {
       request.url.includes('search=') === search
     );
 
-    http.expectOne('http://localhost:5137/api/categories').flush([]);
+    http.expectOne('https://localhost:7263/api/categories').flush([]);
     requestPage(1).flush(firstPage);
     requestPage(2).flush([lastTransaction]);
     fixture.detectChanges();
@@ -96,7 +96,7 @@ describe('Transactions monthly totals', () => {
     search.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    http.expectOne('http://localhost:5137/api/categories').flush([]);
+    http.expectOne('https://localhost:7263/api/categories').flush([]);
     requestPage(1).flush(firstPage);
     requestPage(2).flush([lastTransaction]);
     requestPage(1, true).flush([lastTransaction]);
@@ -134,7 +134,7 @@ describe('Transactions monthly totals', () => {
       request.url.includes('page=1&') &&
       request.url.includes('search=') === search
     );
-    http.expectOne('http://localhost:5137/api/categories').flush([]);
+    http.expectOne('https://localhost:7263/api/categories').flush([]);
     requestPage().flush(records);
     fixture.detectChanges();
 
@@ -178,7 +178,7 @@ describe('Transactions monthly totals', () => {
     search.value = 'Transaction';
     search.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    http.expectOne('http://localhost:5137/api/categories').flush([]);
+    http.expectOne('https://localhost:7263/api/categories').flush([]);
     requestPage().flush(records);
     requestPage(true).flush(records);
     fixture.detectChanges();
@@ -199,7 +199,7 @@ describe('Transactions monthly totals', () => {
     expect(pager('Income').textContent).toContain('Showing 31–35 of 35');
     (fixture.nativeElement.querySelector('button[aria-label="Previous month"]') as HTMLButtonElement).click();
     fixture.detectChanges();
-    http.expectOne('http://localhost:5137/api/categories').flush([]);
+    http.expectOne('https://localhost:7263/api/categories').flush([]);
     requestPage().flush(records);
     requestPage(true).flush(records);
     fixture.detectChanges();

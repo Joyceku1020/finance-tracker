@@ -20,11 +20,11 @@ describe('Categories transaction counts', () => {
     const transaction = (id: number, categoryId: number | null): Transaction => ({
       id, date: '2026-01-01', description: 'Test', amount: 1, type: 1, categoryId, source: 0
     });
-    http.expectOne('http://localhost:5137/api/categories')
+    http.expectOne('https://localhost:7263/api/categories')
       .flush([{ id: 7, name: 'Test category', color: '#ffffff' }]);
-    http.expectOne('http://localhost:5137/api/transactions?page=1&pageSize=100')
+    http.expectOne('https://localhost:7263/api/transactions?page=1&pageSize=100')
       .flush(Array.from({ length: 100 }, (_, index) => transaction(index + 1, null)));
-    http.expectOne('http://localhost:5137/api/transactions?page=2&pageSize=100')
+    http.expectOne('https://localhost:7263/api/transactions?page=2&pageSize=100')
       .flush([transaction(101, 7)]);
     fixture.detectChanges();
 
@@ -46,13 +46,13 @@ describe('Categories transaction counts', () => {
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
 
-    http.expectOne('http://localhost:5137/api/categories')
+    http.expectOne('https://localhost:7263/api/categories')
       .flush([{ id: 7, name: 'Test category', color: '#ffffff' }]);
-    http.expectOne('http://localhost:5137/api/transactions?page=1&pageSize=100')
+    http.expectOne('https://localhost:7263/api/transactions?page=1&pageSize=100')
       .flush(Array.from({ length: 100 }, (_, id) => ({
         id, date: '2026-01-01', description: 'Test', amount: 1, type: 1, categoryId: null, source: 0
       })));
-    http.expectOne('http://localhost:5137/api/transactions?page=2&pageSize=100')
+    http.expectOne('https://localhost:7263/api/transactions?page=2&pageSize=100')
       .flush('Failed', { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
 

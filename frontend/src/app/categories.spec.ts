@@ -52,10 +52,10 @@ describe('Category deletion undo', () => {
   it('sends the delete only after six seconds', () => {
     service.scheduleDelete(42);
     vi.advanceTimersByTime(5999);
-    http.expectNone('http://localhost:5137/api/categories/42');
+    http.expectNone('https://localhost:7263/api/categories/42');
 
     vi.advanceTimersByTime(1);
-    const request = http.expectOne('http://localhost:5137/api/categories/42');
+    const request = http.expectOne('https://localhost:7263/api/categories/42');
     expect(request.request.method).toBe('DELETE');
     request.flush(null);
     expect(service.hiddenCategoryIds().has(42)).toBe(true);
@@ -64,7 +64,7 @@ describe('Category deletion undo', () => {
   it('makes the category visible and reports a conflict when the API rejects deletion', () => {
     service.scheduleDelete(42);
     vi.advanceTimersByTime(6000);
-    const request = http.expectOne('http://localhost:5137/api/categories/42');
+    const request = http.expectOne('https://localhost:7263/api/categories/42');
     request.flush('In use', { status: 409, statusText: 'Conflict' });
 
     expect(service.hiddenCategoryIds().has(42)).toBe(false);
