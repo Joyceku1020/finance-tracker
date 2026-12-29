@@ -3,13 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
-
-if (!builder.Environment.IsDevelopment())
-{
-    throw new InvalidOperationException( "The API cannot run outside Development until authentication is configured" );
-}
 
 var passphrase = builder.Configuration["Access:Passphrase"];
 
@@ -18,12 +14,15 @@ if (string.IsNullOrWhiteSpace(passphrase))
     throw new InvalidOperationException("The access passphrase is missing.");
 }
 
-var connectionString = builder.Configuration.GetConnectionString("FinanceTracker")
-    ?? throw new InvalidOperationException(
-        "The FinanceTracker connection string is missing.");
+var connectionString = builder.Configuration.GetConnectionString("FinanceTracker");
 
-builder.Services.AddDbContext<FinanceTrackerDbContext>(options =>
-    options.UseSqlServer(connectionString));
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "The FinanceTracker connection string is missing.");
+}
+
+builder.Services.AddDbContext<FinanceTrackerDbContext>(options => options.UseSqlServer(connectionString));
 
 
 // Scans app for classes that derive from ControllerBase, whose name ends in Controller,
@@ -38,9 +37,10 @@ var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>();
 
-if (allowedOrigins is null || allowedOrigins.Length == 0)
+if (allowedOrigins is null || allowedOrigins.Length == 0 || allowedOrigins.Any(origin => string.IsNullOrWhiteSpace(origin) || origin == "*"))
 {
-    throw new InvalidOperationException("CORS allowed origins are missing.");
+    throw new InvalidOperationException(
+        "CORS must specify non-empty, explicit allowed origins.");
 }
 
 builder.Services.AddCors(options =>
@@ -56,22 +56,34 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown", 
             _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 60,
-                Window = TimeSpan.FromMinutes(1),
-                QueueLimit = 0
-            }));
+                {
+                    PermitLimit = 60,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }
+        ));
+});
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+}
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
 }
 
 app.UseHttpsRedirection();

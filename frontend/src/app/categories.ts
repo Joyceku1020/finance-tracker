@@ -3,6 +3,7 @@ import { Service, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import type { Category } from './category';
 import { UndoableDelete } from './undoable-delete';
+import { environment } from '../environments/environment';
 
 @Service()
 export class Categories {
@@ -18,18 +19,18 @@ export class Categories {
     }
 
     getCategories() {
-        return this.http.get<Category[]>('https://localhost:7263/api/categories');
+        return this.http.get<Category[]>(`${environment.apiUrl}categories`);
     }
 
     createCategory(request: { name: string; color: string }) {
-        return this.http.post<Category>('https://localhost:7263/api/categories', request);
+        return this.http.post<Category>(`${environment.apiUrl}categories`, request);
     }
 
     updateCategory(id: number, request: { name?: string; color?: string }) {
-        return this.http.put(`https://localhost:7263/api/categories/${id}`, request);
+        return this.http.put(`${environment.apiUrl}categories/${id}`, request);
     }
 
     deleteCategory(id: number) {
-        return this.http.delete(`https://localhost:7263/api/categories/${id}`);
+        return this.http.delete(`${environment.apiUrl}categories/${id}`);
     }
 }

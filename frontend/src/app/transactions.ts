@@ -6,6 +6,7 @@ import type { Transaction } from './transaction';
 import type { CreateTransactionRequest } from './create-transaction-request';
 import type { UpdateTransactionRequest } from './update-transaction-request';
 import { UndoableDelete } from './undoable-delete';
+import { environment } from '../environments/environment';
 
 @Service()
 export class Transactions {
@@ -36,7 +37,7 @@ export class Transactions {
         query.push(`pageSize=${params.pageSize ?? 100}`);
 
         return this.http.get<Transaction[]>(
-            `https://localhost:7263/api/transactions?${query.join('&')}`
+            `${environment.apiUrl}transactions?${query.join('&')}`
         );
     }
 
@@ -56,14 +57,14 @@ export class Transactions {
     }
     
     createTransaction(request: CreateTransactionRequest) {
-        return this.http.post<Transaction>('https://localhost:7263/api/transactions', request);
+        return this.http.post<Transaction>(`${environment.apiUrl}transactions`, request);
     }
 
     updateTransaction(id: number, request: UpdateTransactionRequest) {
-        return this.http.put(`https://localhost:7263/api/transactions/${id}`, request);
+        return this.http.put(`${environment.apiUrl}transactions/${id}`, request);
     }
 
     deleteTransaction(id: number) {
-        return this.http.delete(`https://localhost:7263/api/transactions/${id}`);
+        return this.http.delete(`${environment.apiUrl}transactions/${id}`);
     }
 }
